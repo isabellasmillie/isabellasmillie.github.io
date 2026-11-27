@@ -798,6 +798,112 @@ h2 { font-size: 1.5rem; margin-top: 3rem; }
   background: #000;
 }
 
+.hydra-gallery--behavior-pair {
+  grid-template-columns: minmax(0, 1.405676fr) minmax(0, 0.967581fr);
+  gap: 1.25rem;
+}
+
+.hydra-gallery--behavior-pair figure {
+  height: clamp(320px, 32vw, 460px);
+}
+
+.hydra-gallery--behavior-pair figure:first-child,
+.hydra-gallery--behavior-pair figure:last-child {
+  width: 100%;
+}
+
+.hydra-gallery--behavior-pair figure a,
+.hydra-gallery--behavior-pair figure img,
+.hydra-gallery--behavior-pair figure video {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hydra-gallery--behavior-pair figure img {
+  object-fit: cover;
+  object-position: center;
+  background: transparent;
+}
+
+.hydra-gallery--behavior-pair figure video {
+  object-fit: cover;
+  object-position: center;
+  background: transparent;
+}
+
+.hydra-gallery--neural-pair {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  gap: 1.25rem;
+}
+
+.hydra-gallery--neural-pair figure {
+  height: 320px;
+  flex: 0 0 auto;
+}
+
+.hydra-gallery--neural-pair figure:first-child {
+  width: calc(320px * 1680 / 770);
+}
+
+.hydra-gallery--neural-pair figure:last-child {
+  width: calc(320px * 1160 / 1220);
+}
+
+.hydra-gallery--neural-pair figure a,
+.hydra-gallery--neural-pair figure img,
+.hydra-gallery--neural-pair figure video {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hydra-gallery--neural-pair figure img {
+  object-fit: cover;
+  object-position: center;
+  background: transparent;
+}
+
+  .hydra-gallery--neural-pair figure video {
+  object-fit: contain;
+  background: transparent;
+}
+
+.hydra-gallery--learning-figures figure {
+  height: auto;
+}
+
+.hydra-gallery--behavioral-figures figure:first-child {
+  aspect-ratio: 1804 / 1248;
+}
+
+.hydra-gallery--behavioral-figures figure:last-child {
+  aspect-ratio: 1792 / 1244;
+}
+
+.hydra-gallery--learning-figures figure a,
+.hydra-gallery--learning-figures figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hydra-gallery--learning-figures figure img {
+  object-fit: contain;
+  background: transparent;
+}
+
+.hydra-gallery--ensemble-figures figure:first-child {
+  aspect-ratio: 1792 / 1266;
+}
+
+.hydra-gallery--ensemble-figures figure:last-child {
+  aspect-ratio: 1792 / 1280;
+}
+
 .liconn-image-grid img {
   height: 320px;
 }
@@ -849,8 +955,51 @@ h2 { font-size: 1.5rem; margin-top: 3rem; }
   line-height: 1.6;
 }
 
+.hydra-citation {
+  margin: -0.75rem 0 1.5rem;
+  text-align: right;
+  font-size: 0.875rem;
+  color: var(--text-dim);
+}
+
+.hydra-repeated {
+  margin: 0 0 1.5rem;
+}
+
+.hydra-repeated h2 {
+  margin-bottom: 0.75rem;
+}
+
+.hydra-repeated__model {
+  float: right;
+  width: min(38%, 420px);
+  margin: 0 0 1rem 1.25rem;
+}
+
+.hydra-repeated__model a,
+.hydra-repeated__model img {
+  display: block;
+  width: 100%;
+}
+
+.hydra-repeated__model img {
+  height: auto;
+  object-fit: contain;
+  background: transparent;
+}
+
 .liconn-heading {
   margin-top: 3.75rem;
+}
+
+body.site-section--research .page h2 {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: 0;
+  padding: 0.35rem 0.85rem;
+  border-radius: 8px;
+  background: rgba(153, 153, 52, 0.16);
+  text-align: left;
 }
 
 .hydra-interactive-caption {
@@ -868,6 +1017,13 @@ h2 { font-size: 1.5rem; margin-top: 3rem; }
 }
 
 @media (max-width: 720px) {
+  .hydra-repeated__model {
+    float: none;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 1.25rem;
+  }
+
   .hydra-gallery {
     grid-template-columns: 1fr;
   }
@@ -876,6 +1032,28 @@ h2 { font-size: 1.5rem; margin-top: 3rem; }
   .hydra-gallery video {
     height: 260px;
   }
+
+  .hydra-gallery--behavior-pair {
+    grid-template-columns: 1fr;
+  }
+
+  .hydra-gallery--behavior-pair figure,
+  .hydra-gallery--behavior-pair figure:first-child,
+  .hydra-gallery--behavior-pair figure:last-child {
+    width: 100%;
+    height: 260px;
+  }
+
+  .hydra-gallery--neural-pair {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .hydra-gallery--neural-pair figure {
+    width: 100%;
+    height: 260px;
+  }
+
 
   .liconn-image-grid img {
     height: 260px;
