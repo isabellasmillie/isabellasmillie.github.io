@@ -11,22 +11,22 @@ neuroglancer_url: 'https://neuroglancer-demo.appspot.com/#!%7B%22dimensions%22:%
 <h2 class="liconn-heading">Light-microscopy-based connectomics: 16-fold expansion of <em>Hydra</em> whole-body samples</h2>
 <p class="hydra-caption">I optimized <a href="https://www.nature.com/articles/s41586-025-08985-1">Tavakoli et al.</a>'s iterative expansion protocol for <em>Hydra</em>'s whole body. To achieve segmentable data, we use a pan-protein fluorescent label and neuron-specific antibodies.</p>
 <div class="hydra-gallery liconn-image-grid liconn-image-grid--protocol">
-  <figure><img src="{{ '/assets/images/LICONNProtocol.jpeg' | relative_url }}" alt="Protocol for iterative expansion microscopy"></figure>
-  <figure><img src="{{ '/assets/images/HydraTriExpanded.jpeg' | relative_url }}" alt="Expanded Hydra specimen"></figure>
+  <figure><a href="{{ '/assets/images/LICONNProtocol.jpeg' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/assets/images/LICONNProtocol.jpeg' | relative_url }}" alt="Protocol for iterative expansion microscopy"></a></figure>
+  <figure><a href="{{ '/assets/images/HydraTriExpanded.jpeg' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/assets/images/HydraTriExpanded.jpeg' | relative_url }}" alt="Expanded Hydra specimen"></a></figure>
 </div>
 
 <h2 class="liconn-heading">Confocal imaging of expanded <em>Hydra</em></h2>
 <p class="hydra-caption">After ordering a new Andor Dragonfly spin-disc confocal imaging system, overseeing its installation, and receiving training on its acquisition software, I established an imaging protocol to accurately and efficiently capture an expanded, hydrogel-embedded <em>Hydra</em> volumetrically.</p>
 <div class="hydra-gallery liconn-image-grid">
-  <figure><img src="{{ '/assets/images/Dragonfly-display.jpg' | relative_url }}" alt="Andor Dragonfly confocal microscope"></figure>
-  <figure><img src="{{ '/assets/images/DragonflyImage-display.jpg' | relative_url }}" alt="Confocal image captured using the Dragonfly system"></figure>
+  <figure><a href="{{ '/assets/images/Dragonfly.jpeg' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/assets/images/Dragonfly-display.jpg' | relative_url }}" alt="Andor Dragonfly confocal microscope"></a></figure>
+  <figure><a href="{{ '/assets/images/DragonflyImage.jpeg' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/assets/images/DragonflyImage-display.jpg' | relative_url }}" alt="Confocal image captured using the Dragonfly system"></a></figure>
 </div>
 
 <h2 class="liconn-heading">Alignment of imaged volumes</h2>
 <p class="hydra-caption">Due to objective working-distance limits, a blockfacing technique had to be applied during volumetric imaging. I imaged as much gel as possible, then used a vibratome to remove a portion of the previously imaged gel, leaving a small amount to capture an overlap. This overlap is used to computationally align the separate volumes.</p>
 <div class="hydra-gallery liconn-image-grid liconn-image-grid--alignment">
-  <figure><img src="{{ '/assets/images/Aug_BF_3.jpeg' | relative_url }}" alt="Blockfaced volume section"></figure>
-  <figure><img src="{{ '/assets/images/AlignedBlocks.jpeg' | relative_url }}" alt="Aligned volumetric image blocks"></figure>
+  <figure><a href="{{ '/assets/images/Aug_BF_3.jpeg' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/assets/images/Aug_BF_3.jpeg' | relative_url }}" alt="Blockfaced volume section"></a></figure>
+  <figure><a href="{{ '/assets/images/AlignedBlocks.jpeg' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/assets/images/AlignedBlocks.jpeg' | relative_url }}" alt="Aligned volumetric image blocks"></a></figure>
 </div>
 
 <h2 class="liconn-heading">Complete <em>Hydra</em> foot volume</h2>
@@ -39,6 +39,37 @@ neuroglancer_url: 'https://neuroglancer-demo.appspot.com/#!%7B%22dimensions%22:%
 
 <h2 class="liconn-heading">Segmentation and 3D reconstruction</h2>
 <p class="hydra-caption">Using webKnossos segmentation software, my team of undergraduates has begun annotating our volumetric data. For rapid and reliable data access, webKnossos livestreams our Zarr volume from our AWS bucket.</p>
+<figure class="liconn-segmentation-video">
+  <video autoplay muted loop playsinline preload="metadata" controls>
+
+    <source src="{{ '/assets/videos/research/webknossos_animation_Donkey_PanP_singletile.mp4' | relative_url }}" type="video/mp4">
+    Your browser does not support this MP4 video.
+  </video>
+</figure>
+
+<div class="liconn-neuron-grid">
+  <section>
+    <h3>Endodermal neuron</h3>
+    <div class="liconn-model-slot liconn-neuron-viewer" id="endodermal-neuron-model">
+      <div class="model-canvas-helper">Drag to rotate, scroll to zoom</div>
+      <div class="model-canvas-loading">Loading model...</div>
+    </div>
+  </section>
+  <section>
+    <h3>Ectodermal neuron</h3>
+    <div class="liconn-model-slot" data-model-slot="ectodermal-neuron">
+      <p class="liconn-model-placeholder">Embedded 3D file will appear here.</p>
+    </div>
+  </section>
+</div>
+
+<h3 class="liconn-model-heading">Ectodermal neuron connection</h3>
+<div class="liconn-model-slot liconn-model-slot--wide" data-model-slot="ectodermal-neuron-connection">
+  <p class="liconn-model-placeholder">Embedded 3D file will appear here.</p>
+</div>
+
+<h3 class="liconn-model-heading">Neuromuscular connections</h3>
+
 <p class="model-legend"><span class="model-legend__muscles">Muscles</span><span class="model-legend__neurons">Neurons</span><span class="model-legend__unknown">Unknown 'ring' structure</span></p>
 <div class="model-canvas-wrapper" id="hydra-model-container">
   <div class="model-canvas-helper">Drag to rotate, scroll to zoom</div>
@@ -92,6 +123,86 @@ dracoLoader.preload();
 
 const loader = new GLTFLoader();
 loader.setDRACOLoader(dracoLoader);
+
+const neuronContainer = document.getElementById('endodermal-neuron-model');
+const neuronScene = new THREE.Scene();
+const neuronCamera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+neuronCamera.up.set(0, 0, 1);
+const neuronRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+neuronRenderer.outputColorSpace = THREE.SRGBColorSpace;
+neuronRenderer.setPixelRatio(window.devicePixelRatio);
+neuronContainer.appendChild(neuronRenderer.domElement);
+
+neuronScene.add(new THREE.AmbientLight(0xffffff, 0.8));
+const neuronDirectionalLight = new THREE.DirectionalLight(0xffffff, 0.7);
+neuronDirectionalLight.position.set(5, 10, 7.5);
+neuronScene.add(neuronDirectionalLight);
+
+const neuronControls = new OrbitControls(neuronCamera, neuronRenderer.domElement);
+neuronControls.enableDamping = true;
+neuronControls.dampingFactor = 0.05;
+neuronControls.enablePan = false;
+neuronControls.minPolarAngle = Math.PI / 2;
+neuronControls.maxPolarAngle = Math.PI / 2;
+neuronControls.target.set(0, 0, 0);
+
+const resizeNeuronViewer = () => {
+  const width = neuronContainer.clientWidth;
+  const height = neuronContainer.clientHeight;
+  if (!width || !height) return;
+  neuronCamera.aspect = width / height;
+  neuronCamera.updateProjectionMatrix();
+  neuronRenderer.setSize(width, height);
+};
+
+new ResizeObserver(resizeNeuronViewer).observe(neuronContainer);
+resizeNeuronViewer();
+
+loader.load(
+  '{{ "/assets/models/mesh-8.glb" | relative_url }}',
+  (gltf) => {
+    const neuronModel = gltf.scene;
+    const neuronPivot = new THREE.Group();
+    neuronScene.add(neuronPivot);
+    neuronPivot.add(neuronModel);
+    neuronModel.traverse((child) => {
+      if (!child.isMesh) return;
+      const materials = Array.isArray(child.material) ? child.material : [child.material];
+      materials.forEach((material) => {
+        if (material.color) material.color.set('#66d9ff');
+        if ('roughness' in material) material.roughness = 0.18;
+        if ('metalness' in material) material.metalness = 0.35;
+        material.needsUpdate = true;
+      });
+    });
+
+    const neuronBounds = new THREE.Box3().setFromObject(neuronModel);
+    const neuronCenter = neuronBounds.getCenter(new THREE.Vector3());
+    const neuronRadius = neuronBounds.getBoundingSphere(new THREE.Sphere()).radius;
+    neuronPivot.position.set(-neuronCenter.x, -neuronCenter.y, -neuronCenter.z);
+    neuronPivot.updateMatrixWorld(true);
+
+    const verticalFov = THREE.MathUtils.degToRad(neuronCamera.fov);
+    const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * neuronCamera.aspect);
+    const fitFov = Math.min(verticalFov, horizontalFov);
+    const neuronDistance = (neuronRadius / Math.sin(fitFov / 2)) * 1.03;
+    neuronCamera.position.set(neuronDistance, neuronDistance, 0);
+    neuronCamera.near = Math.max(0.001, neuronRadius / 1000);
+    neuronCamera.far = neuronRadius * 20;
+    neuronCamera.lookAt(0, 0, 0);
+    neuronCamera.updateProjectionMatrix();
+    neuronControls.maxDistance = neuronDistance * 4;
+    neuronControls.minDistance = neuronRadius * 0.05;
+    neuronControls.update();
+    neuronContainer.querySelector('.model-canvas-loading').style.display = 'none';
+  },
+  undefined,
+  (error) => {
+    neuronContainer.querySelector('.model-canvas-loading').textContent = 'Failed to load model';
+    console.error('Endodermal neuron model load error:', error);
+  }
+);
+
 loader.load(
   '{{ "/assets/models/CoronalHydra3Dmodel-optimized.glb" | relative_url }}',
   (gltf) => {
@@ -159,6 +270,8 @@ function animate() {
   requestAnimationFrame(animate);
   controls.update();
   renderer.render(scene, camera);
+  neuronControls.update();
+  neuronRenderer.render(neuronScene, neuronCamera);
 }
 animate();
 </script>

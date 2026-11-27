@@ -992,6 +992,69 @@ h2 { font-size: 1.5rem; margin-top: 3rem; }
   margin-top: 3.75rem;
 }
 
+.liconn-neuron-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+  margin: 1.5rem 0 2.5rem;
+}
+
+.liconn-neuron-grid h3,
+.liconn-model-heading {
+  margin: 0 0 0.75rem;
+  text-align: center;
+}
+
+.liconn-model-slot {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-alt);
+  overflow: hidden;
+}
+
+.liconn-neuron-viewer {
+  position: relative;
+  min-height: 0;
+}
+
+.liconn-neuron-viewer canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.liconn-model-slot--wide {
+  aspect-ratio: 16 / 9;
+  margin-bottom: 2.5rem;
+}
+
+.liconn-model-placeholder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  place-items: center;
+  color: var(--text-dim);
+  font-size: 0.875rem;
+}
+
+.liconn-segmentation-video {
+  margin: 0 0 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg-alt);
+}
+
+.liconn-segmentation-video video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 body.site-section--research .page h2 {
   width: fit-content;
   max-width: 100%;
@@ -1017,6 +1080,14 @@ body.site-section--research .page h2 {
 }
 
 @media (max-width: 720px) {
+  .liconn-neuron-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .liconn-model-slot--wide {
+    aspect-ratio: 4 / 3;
+  }
+
   .hydra-repeated__model {
     float: none;
     width: 100%;

@@ -165,7 +165,7 @@ permalink: /research/hydra-learning/
 </div>
 
 <h2>Model and simulation of <em>Hydra</em>'s learning</h2>
-<p class="hydra-caption">Based on results from the above experiments, we built a model of an asymmetrical half-center circuit anchored to measured changes in ensemble activity and behavior following habituation to electrical stimulus and light stimulus.</p>
+<p class="hydra-caption">Based on results from the above experiments, we built a model of an asymmetric half-center circuit anchored to measured changes in ensemble activity and behavior following habituation to electrical stimulus and light stimulus.</p>
 <p class="hydra-interactive-caption">Explore <em>Hydra</em>'s learning in the simulation below.</p>
 
 <div class="project-row">
