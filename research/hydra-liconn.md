@@ -57,15 +57,34 @@ neuroglancer_url: 'https://neuroglancer-demo.appspot.com/#!%7B%22dimensions%22:%
   </section>
   <section>
     <h3>Ectodermal neuron</h3>
-    <div class="liconn-model-slot" data-model-slot="ectodermal-neuron">
-      <p class="liconn-model-placeholder">Embedded 3D file will appear here.</p>
+    <div class="liconn-model-slot liconn-neuron-viewer" id="ectodermal-neuron-model">
+      <div class="model-canvas-helper">Drag to rotate, scroll to zoom</div>
+      <div class="model-canvas-loading">Loading model...</div>
     </div>
   </section>
 </div>
 
 <h3 class="liconn-model-heading">Ectodermal neuron connection</h3>
-<div class="liconn-model-slot liconn-model-slot--wide" data-model-slot="ectodermal-neuron-connection">
-  <p class="liconn-model-placeholder">Embedded 3D file will appear here.</p>
+<div class="liconn-model-slot liconn-model-slot--wide liconn-connection-viewer" id="ectodermal-connection-viewer">
+  <div class="model-canvas-helper">Drag to rotate, right-drag to pan, scroll to zoom</div>
+  <div class="model-canvas-loading" id="ectodermal-connection-loading">Loading neurons...</div>
+  <div class="liconn-model-controls" aria-label="Neuron visibility and transparency controls">
+    <fieldset data-ect-cell="neuron-1">
+      <legend>Neuron 1</legend>
+      <label class="liconn-cell-visible"><input type="checkbox" data-cell-visible checked> Visible</label>
+      <label class="liconn-cell-opacity">Transparency <input type="range" min="0" max="100" value="50" data-cell-opacity aria-label="Neuron 1 transparency"></label>
+    </fieldset>
+    <fieldset data-ect-cell="neuron-2">
+      <legend>Neuron 2</legend>
+      <label class="liconn-cell-visible"><input type="checkbox" data-cell-visible checked> Visible</label>
+      <label class="liconn-cell-opacity">Transparency <input type="range" min="0" max="100" value="50" data-cell-opacity aria-label="Neuron 2 transparency"></label>
+    </fieldset>
+    <fieldset data-ect-cell="neuron-3">
+      <legend>Neuron 3</legend>
+      <label class="liconn-cell-visible"><input type="checkbox" data-cell-visible checked> Visible</label>
+      <label class="liconn-cell-opacity">Transparency <input type="range" min="0" max="100" value="0" data-cell-opacity aria-label="Neuron 3 transparency"></label>
+    </fieldset>
+  </div>
 </div>
 
 <h3 class="liconn-model-heading">Neuromuscular connections</h3>
@@ -124,6 +143,132 @@ dracoLoader.preload();
 const loader = new GLTFLoader();
 loader.setDRACOLoader(dracoLoader);
 
+const connectionContainer = document.getElementById('ectodermal-connection-viewer');
+const connectionLoading = document.getElementById('ectodermal-connection-loading');
+const connectionScene = new THREE.Scene();
+const connectionCamera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+const connectionRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+connectionRenderer.outputColorSpace = THREE.SRGBColorSpace;
+connectionRenderer.setPixelRatio(window.devicePixelRatio);
+connectionContainer.appendChild(connectionRenderer.domElement);
+
+const connectionControls = new OrbitControls(connectionCamera, connectionRenderer.domElement);
+connectionControls.enableDamping = true;
+connectionControls.dampingFactor = 0.05;
+connectionControls.target.set(0, 0, 0);
+
+connectionScene.add(new THREE.AmbientLight(0xffffff, 0.85));
+const connectionLight = new THREE.DirectionalLight(0xffffff, 0.8);
+connectionLight.position.set(5, 8, 7);
+connectionScene.add(connectionLight);
+
+const connectionGroup = new THREE.Group();
+connectionScene.add(connectionGroup);
+const connectionCells = [
+  { url: '{{ "/assets/models/Ect_001.glb" | relative_url }}?v=2', color: '#3e8bff', name: 'Neuron 1' },
+  { url: '{{ "/assets/models/Ect_002.glb" | relative_url }}?v=2', color: '#ef8b32', name: 'Neuron 2' },
+  { url: '{{ "/assets/models/Ect_004.glb" | relative_url }}?v=2', color: '#f2cf45', name: 'Neuron 3' }
+];
+let loadedConnectionCells = 0;
+
+const resizeConnectionViewer = () => {
+  const width = connectionContainer.clientWidth;
+  const height = connectionContainer.clientHeight;
+  if (!width || !height) return;
+  connectionCamera.aspect = width / height;
+  connectionCamera.updateProjectionMatrix();
+  connectionRenderer.setSize(width, height);
+};
+
+new ResizeObserver(resizeConnectionViewer).observe(connectionContainer);
+resizeConnectionViewer();
+
+const frameConnectionGroup = () => {
+  const bounds = new THREE.Box3().setFromObject(connectionGroup);
+  const center = bounds.getCenter(new THREE.Vector3());
+  const radius = bounds.getBoundingSphere(new THREE.Sphere()).radius;
+  connectionGroup.position.sub(center);
+  connectionGroup.updateMatrixWorld(true);
+
+  const verticalFov = THREE.MathUtils.degToRad(connectionCamera.fov);
+  const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * connectionCamera.aspect);
+  const fitFov = Math.min(verticalFov, horizontalFov);
+  const distance = (radius / Math.sin(fitFov / 2)) * 1.03;
+  connectionCamera.position.set(distance / Math.sqrt(3), distance / Math.sqrt(3), distance / Math.sqrt(3));
+  connectionCamera.near = Math.max(0.001, radius / 1000);
+  connectionCamera.far = radius * 20;
+  connectionCamera.lookAt(0, 0, 0);
+  connectionCamera.updateProjectionMatrix();
+  connectionControls.target.set(0, 0, 0);
+  connectionControls.minDistance = radius * 0.03;
+  connectionControls.maxDistance = distance * 4;
+  connectionControls.update();
+  connectionLoading.style.display = 'none';
+};
+
+connectionCells.forEach((cell, index) => {
+  const controlsPanel = connectionContainer.querySelector(`[data-ect-cell="neuron-${index + 1}"]`);
+  const visibleControl = controlsPanel.querySelector('[data-cell-visible]');
+  const opacityControl = controlsPanel.querySelector('[data-cell-opacity]');
+
+  loader.load(
+    cell.url,
+    (gltf) => {
+      const model = gltf.scene;
+      model.traverse((child) => {
+        if (!child.isMesh) return;
+        const materials = Array.isArray(child.material) ? child.material : [child.material];
+        const cellMaterials = materials.map((material) => {
+          const coloredMaterial = new THREE.MeshPhysicalMaterial({
+            color: cell.color,
+            roughness: 0.12,
+            metalness: 0.08,
+            clearcoat: 1,
+            clearcoatRoughness: 0.05,
+            side: material.side,
+            vertexColors: material.vertexColors,
+            flatShading: material.flatShading
+          });
+          const initialOpacity = 1 - Number(opacityControl.value) / 100;
+          coloredMaterial.opacity = initialOpacity;
+          coloredMaterial.transparent = initialOpacity < 1;
+          coloredMaterial.depthWrite = initialOpacity >= 1;
+          coloredMaterial.needsUpdate = true;
+          return coloredMaterial;
+        });
+        child.material = Array.isArray(child.material) ? cellMaterials : cellMaterials[0];
+      });
+
+      connectionGroup.add(model);
+      visibleControl.addEventListener('change', () => {
+        model.visible = visibleControl.checked;
+      });
+      opacityControl.addEventListener('input', () => {
+        const opacity = 1 - Number(opacityControl.value) / 100;
+        model.traverse((child) => {
+          if (!child.isMesh) return;
+          const materials = Array.isArray(child.material) ? child.material : [child.material];
+          materials.forEach((material) => {
+            material.opacity = opacity;
+            material.transparent = opacity < 1;
+            material.depthWrite = opacity >= 1;
+            material.needsUpdate = true;
+          });
+        });
+      });
+
+      loadedConnectionCells += 1;
+      if (loadedConnectionCells === connectionCells.length) frameConnectionGroup();
+    },
+    undefined,
+    (error) => {
+      const detail = error?.message || (error?.target?.status ? `HTTP ${error.target.status}` : 'check the browser console');
+      connectionLoading.textContent = `Failed to load ${cell.name}: ${detail}`;
+      console.error(`${cell.name} model load error:`, error);
+    }
+  );
+});
+
 const neuronContainer = document.getElementById('endodermal-neuron-model');
 const neuronScene = new THREE.Scene();
 const neuronCamera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
@@ -145,6 +290,90 @@ neuronControls.enablePan = false;
 neuronControls.minPolarAngle = Math.PI / 2;
 neuronControls.maxPolarAngle = Math.PI / 2;
 neuronControls.target.set(0, 0, 0);
+
+const ectodermalContainer = document.getElementById('ectodermal-neuron-model');
+const ectodermalScene = new THREE.Scene();
+const ectodermalCamera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+const ectodermalRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+ectodermalRenderer.outputColorSpace = THREE.SRGBColorSpace;
+ectodermalRenderer.setPixelRatio(window.devicePixelRatio);
+ectodermalContainer.appendChild(ectodermalRenderer.domElement);
+
+ectodermalScene.add(new THREE.AmbientLight(0xffffff, 0.8));
+const ectodermalDirectionalLight = new THREE.DirectionalLight(0xffffff, 0.7);
+ectodermalDirectionalLight.position.set(5, 10, 7.5);
+ectodermalScene.add(ectodermalDirectionalLight);
+
+const ectodermalControls = new OrbitControls(ectodermalCamera, ectodermalRenderer.domElement);
+ectodermalControls.enableDamping = true;
+ectodermalControls.dampingFactor = 0.05;
+ectodermalControls.enablePan = false;
+ectodermalControls.minPolarAngle = Math.PI / 2;
+ectodermalControls.maxPolarAngle = Math.PI / 2;
+ectodermalControls.target.set(0, 0, 0);
+
+const resizeEctodermalViewer = () => {
+  const width = ectodermalContainer.clientWidth;
+  const height = ectodermalContainer.clientHeight;
+  if (!width || !height) return;
+  ectodermalCamera.aspect = width / height;
+  ectodermalCamera.updateProjectionMatrix();
+  ectodermalRenderer.setSize(width, height);
+};
+
+new ResizeObserver(resizeEctodermalViewer).observe(ectodermalContainer);
+resizeEctodermalViewer();
+
+loader.load(
+  '{{ "/assets/models/Ect_001_full.glb" | relative_url }}?v=1',
+  (gltf) => {
+    const model = gltf.scene;
+    const pivot = new THREE.Group();
+    ectodermalScene.add(pivot);
+    pivot.add(model);
+    model.traverse((child) => {
+      if (!child.isMesh) return;
+      const materials = Array.isArray(child.material) ? child.material : [child.material];
+      const redPurpleMaterials = materials.map((material) => new THREE.MeshPhysicalMaterial({
+        color: '#a34778',
+        roughness: 0.12,
+        metalness: 0.08,
+        clearcoat: 1,
+        clearcoatRoughness: 0.05,
+        side: material.side,
+        vertexColors: material.vertexColors,
+        flatShading: material.flatShading
+      }));
+      child.material = Array.isArray(child.material) ? redPurpleMaterials : redPurpleMaterials[0];
+    });
+
+    const bounds = new THREE.Box3().setFromObject(model);
+    const center = bounds.getCenter(new THREE.Vector3());
+    const radius = bounds.getBoundingSphere(new THREE.Sphere()).radius;
+    pivot.position.set(-center.x, -center.y, -center.z);
+    pivot.updateMatrixWorld(true);
+
+    const verticalFov = THREE.MathUtils.degToRad(ectodermalCamera.fov);
+    const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * ectodermalCamera.aspect);
+    const fitFov = Math.min(verticalFov, horizontalFov);
+    const distance = (radius / Math.sin(fitFov / 2)) * 1.03;
+    ectodermalCamera.position.set(distance / Math.sqrt(2), 0, distance / Math.sqrt(2));
+    ectodermalCamera.near = Math.max(0.001, radius / 1000);
+    ectodermalCamera.far = radius * 20;
+    ectodermalCamera.lookAt(0, 0, 0);
+    ectodermalCamera.updateProjectionMatrix();
+    ectodermalControls.minDistance = radius * 0.05;
+    ectodermalControls.maxDistance = distance * 4;
+    ectodermalControls.update();
+    ectodermalContainer.querySelector('.model-canvas-loading').style.display = 'none';
+  },
+  undefined,
+  (error) => {
+    const loading = ectodermalContainer.querySelector('.model-canvas-loading');
+    loading.textContent = `Failed to load Ectodermal neuron: ${error?.message || 'check the browser console'}`;
+    console.error('Ectodermal neuron model load error:', error);
+  }
+);
 
 const resizeNeuronViewer = () => {
   const width = neuronContainer.clientWidth;
@@ -168,12 +397,17 @@ loader.load(
     neuronModel.traverse((child) => {
       if (!child.isMesh) return;
       const materials = Array.isArray(child.material) ? child.material : [child.material];
-      materials.forEach((material) => {
-        if (material.color) material.color.set('#66d9ff');
-        if ('roughness' in material) material.roughness = 0.18;
-        if ('metalness' in material) material.metalness = 0.35;
-        material.needsUpdate = true;
-      });
+      const glossyMaterials = materials.map((material) => new THREE.MeshPhysicalMaterial({
+        color: '#66d9ff',
+        roughness: 0.12,
+        metalness: 0.08,
+        clearcoat: 1,
+        clearcoatRoughness: 0.05,
+        side: material.side,
+        vertexColors: material.vertexColors,
+        flatShading: material.flatShading
+      }));
+      child.material = Array.isArray(child.material) ? glossyMaterials : glossyMaterials[0];
     });
 
     const neuronBounds = new THREE.Box3().setFromObject(neuronModel);
@@ -186,7 +420,7 @@ loader.load(
     const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * neuronCamera.aspect);
     const fitFov = Math.min(verticalFov, horizontalFov);
     const neuronDistance = (neuronRadius / Math.sin(fitFov / 2)) * 1.03;
-    neuronCamera.position.set(neuronDistance, neuronDistance, 0);
+    neuronCamera.position.set(neuronDistance / 1.4, neuronDistance / 1.4, 0);
     neuronCamera.near = Math.max(0.001, neuronRadius / 1000);
     neuronCamera.far = neuronRadius * 20;
     neuronCamera.lookAt(0, 0, 0);
@@ -270,8 +504,12 @@ function animate() {
   requestAnimationFrame(animate);
   controls.update();
   renderer.render(scene, camera);
+  connectionControls.update();
+  connectionRenderer.render(connectionScene, connectionCamera);
   neuronControls.update();
   neuronRenderer.render(neuronScene, neuronCamera);
+  ectodermalControls.update();
+  ectodermalRenderer.render(ectodermalScene, ectodermalCamera);
 }
 animate();
 </script>
