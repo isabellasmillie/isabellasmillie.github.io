@@ -15,7 +15,7 @@ permalink: /about/
   <div>
     <p class="tab-label tab-label--art">Art</p>
     <h3><a href="{{ '/art/' | relative_url }}">What I've made</a></h3>
-    <p>Digital work, short film in progress, paintings, and a song.</p>
+    <p>Digital and traditional work</p>
     <a class="more" href="{{ '/art/' | relative_url }}">view art <span class="index-card__arrow" aria-hidden="true">&rarr;</span></a>
   </div>
 </div>

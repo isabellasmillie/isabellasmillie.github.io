@@ -6,7 +6,6 @@ permalink: /music/
 
 <p class="tab-label tab-label--music">Music</p>
 <h1>The Art of the Playlist</h1>
-<p class="lede">To me, a playlist can be a season of the show of your life, a textbook to study a new genre, or an old friend you return to when the conditions are just right. I've included a mix of these below. </p>
 
 <div class="spotify-grid">
   <div class="spotify-block spotify-block--sundust">

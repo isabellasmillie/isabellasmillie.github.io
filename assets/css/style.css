@@ -105,16 +105,14 @@ button:focus-visible {
 .tab--home > a:hover, .tab--home.tab--active > a         { color: var(--accent-home); border-color: var(--accent-home); }
 .tab--about > a:hover, .tab--about.tab--active > a       { color: var(--accent-about); border-color: var(--accent-about); }
 
-.site-nav .tab--research-menu,
-.site-nav .tab--about-menu {
+.site-nav .tab--research-menu {
   position: relative;
   display: flex;
   align-items: baseline;
   gap: 0.3rem;
 }
 
-.research-menu__toggle,
-.about-menu__toggle {
+.research-menu__toggle {
   display: inline-grid;
   place-items: center;
   padding: 0.2rem 0.15rem 0.35rem;
@@ -124,8 +122,7 @@ button:focus-visible {
   cursor: pointer;
 }
 
-.research-menu__chevron,
-.about-menu__chevron {
+.research-menu__chevron {
   width: 0.45rem;
   height: 0.45rem;
   border-right: 1.5px solid currentColor;
@@ -134,13 +131,11 @@ button:focus-visible {
   transition: transform 0.18s ease;
 }
 
-.research-menu--open .research-menu__chevron,
-.about-menu--open .about-menu__chevron {
+.research-menu--open .research-menu__chevron {
   transform: translateY(0.1rem) rotate(225deg);
 }
 
-.site-nav nav .research-menu__list,
-.site-nav nav .about-menu__list {
+.site-nav nav .research-menu__list {
   position: absolute;
   top: calc(100% - 0.1rem);
   right: 0;
@@ -166,8 +161,7 @@ button:focus-visible {
   transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s linear 0.18s;
 }
 
-.site-nav nav .research-menu--open .research-menu__list,
-.site-nav nav .about-menu--open .about-menu__list {
+.site-nav nav .research-menu--open .research-menu__list {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -175,8 +169,7 @@ button:focus-visible {
   transition-delay: 0s;
 }
 
-.site-nav .research-menu__list a,
-.site-nav .about-menu__list a {
+.site-nav .research-menu__list a {
   display: flex;
   flex: 1;
   width: 100%;
@@ -192,8 +185,7 @@ button:focus-visible {
   text-align: center;
 }
 
-.research-menu__list li,
-.about-menu__list li {
+.research-menu__list li {
   display: flex;
 }
 
@@ -205,26 +197,6 @@ button:focus-visible {
 .site-nav .research-menu__list li:hover a,
 .site-nav .research-menu__list li:focus-within a {
   color: var(--accent-research);
-}
-
-.about-menu__item--art:hover,
-.about-menu__item--art:focus-within {
-  background: rgba(170, 69, 153, 0.12);
-}
-
-.site-nav .about-menu__item--art:hover a,
-.site-nav .about-menu__item--art:focus-within a {
-  color: var(--accent-art);
-}
-
-.about-menu__item--music:hover,
-.about-menu__item--music:focus-within {
-  background: rgba(91, 114, 198, 0.12);
-}
-
-.site-nav .about-menu__item--music:hover a,
-.site-nav .about-menu__item--music:focus-within a {
-  color: var(--accent-music);
 }
 
 /* ---- Page shell ---- */
@@ -259,6 +231,10 @@ h2 { font-size: 1.5rem; margin-top: 3rem; }
   white-space: normal;
   overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+.nematostella-description {
+  color: var(--text-dim);
 }
 
 /* ---- Home: index-card sections ---- */

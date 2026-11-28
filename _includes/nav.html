@@ -10,21 +10,12 @@
         {% if page.url == item.url %}{% assign is_active = true %}{% endif %}
         {% assign slug = item.url | remove: "/" | default: "about" %}
         {% if item.title == "Home" %}{% assign slug = "home" %}{% endif %}
-        <li class="tab tab--{{ slug }}{% if is_active %} tab--active{% endif %}{% if item.title == 'Research' %} tab--research-menu{% elsif item.title == 'About Me' %} tab--about-menu{% endif %}">
+        <li class="tab tab--{{ slug }}{% if is_active %} tab--active{% endif %}{% if item.title == 'Research' %} tab--research-menu{% endif %}">
           <a href="{{ item.url | relative_url }}">{{ item.title }}</a>
-          {% if item.title == "Research" or item.title == "About Me" %}
-            {% assign menu_slug = slug %}
-            {% if item.title == "Research" %}
-              {% assign menu_label = "research project" %}
-              {% assign menu_id = "research-project-menu" %}
-            {% else %}
-              {% assign menu_label = "about me" %}
-              {% assign menu_id = "about-menu" %}
-            {% endif %}
-            <button class="{{ menu_slug }}-menu__toggle" type="button" aria-label="Toggle {{ menu_label }} menu" aria-expanded="false" aria-controls="{{ menu_id }}">
-              <span class="{{ menu_slug }}-menu__chevron" aria-hidden="true"></span>
+          {% if item.title == "Research" %}
+            <button class="research-menu__toggle" type="button" aria-label="Toggle research project menu" aria-expanded="false" aria-controls="research-project-menu">
+              <span class="research-menu__chevron" aria-hidden="true"></span>
             </button>
-            {% if item.title == "Research" %}
             <ul class="research-menu__list" id="research-project-menu" aria-label="Research projects">
               <li><a href="https://isabellasmillie.github.io/VirtualHydra/"><span>virtual <em>hydra</em></span></a></li>
               <li><a href="{{ '/research/hydra-learning/' | relative_url }}"><span><em>hydra</em> learning</span></a></li>
@@ -33,12 +24,6 @@
               <li><a href="{{ '/research/think-no-think/' | relative_url }}">think/no think</a></li>
               <li><a href="{{ '/research/miscellaneous-undergraduate-presentations/' | relative_url }}">miscellaneous</a></li>
             </ul>
-            {% else %}
-            <ul class="about-menu__list" id="{{ menu_id }}" aria-label="About me pages">
-              <li class="about-menu__item--art"><a href="{{ '/art/' | relative_url }}">art</a></li>
-              <li class="about-menu__item--music"><a href="{{ '/music/' | relative_url }}">music</a></li>
-            </ul>
-            {% endif %}
           {% endif %}
         </li>
       {% endfor %}
@@ -48,11 +33,9 @@
 
 <script>
 (() => {
-  document.querySelectorAll(".tab--research-menu, .tab--about-menu").forEach((menuItem) => {
+  document.querySelectorAll(".tab--research-menu").forEach((menuItem) => {
     const toggle = menuItem.querySelector("button");
-    const openClass = menuItem.classList.contains("tab--research-menu")
-      ? "research-menu--open"
-      : "about-menu--open";
+    const openClass = "research-menu--open";
     const setOpen = (open) => {
       menuItem.classList.toggle(openClass, open);
       toggle.setAttribute("aria-expanded", String(open));

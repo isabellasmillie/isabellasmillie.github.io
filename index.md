@@ -30,7 +30,7 @@ title: Home
   <div>
     <p class="tab-label tab-label--about"><a href="{{ '/about/' | relative_url }}">About me</a></p>
     <h3><a href="{{ '/about/' | relative_url }}">My interests and hobbies</a></h3>
-    <p>A little more about what I make and listen to.</p>
+    <p>What I make outside the lab.</p>
     <a class="more" href="{{ '/about/' | relative_url }}">more about me <span class="index-card__arrow" aria-hidden="true">&rarr;</span></a>
   </div>
 </div>
